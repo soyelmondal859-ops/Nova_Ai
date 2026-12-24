@@ -284,5 +284,9 @@ document.querySelectorAll('#cards i').forEach((c,i)=>c.innerHTML=ic(['img','doc'
 new MutationObserver(()=>$('side').classList.toggle('has',chats.length>0)).observe($('recent'),{childList:true});
 render();
 </script>
+<script>
+  window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/speed-insights/script.js"></script>
 </body>
 </html>
