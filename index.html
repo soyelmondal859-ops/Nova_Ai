@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Nova AI Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#07040f;--side:#0d0919;--panel:#171128;--line:#2c2247;--text:#f1edff;--mute:#a49bc2;--violet:#8b4dff;--orchid:#d567f5}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font:15px/1.55 system-ui,Roboto,sans-serif;display:flex;overflow:hidden}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:1px solid var(--line);border-radius:12px;padding:8px 14px}
+button:hover{border-color:var(--violet)}
+:focus-visible{outline:2px solid var(--orchid);outline-offset:2px}
+aside{width:264px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:14px;padding:18px 14px}
+.brand{font-size:19px;font-weight:700;display:flex;align-items:center;gap:10px}
+.dot{width:26px;height:26px;border-radius:50%}
+.dot,.orb{background:radial-gradient(circle at 32% 28%,#f3c9ff,#a44cf5 35%,#3a1590 70%,#12063a);box-shadow:0 0 28px #8b4dff88}
+.primary,#send{background:linear-gradient(120deg,var(--violet),#b044e8);border:0;font-weight:600}
+h2{font-size:13px;color:var(--mute);font-weight:500}
+#recent{flex:1;overflow:auto;display:flex;flex-direction:column;gap:4px}
+#recent button{border-color:transparent;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+#recent button.on{background:var(--panel);border-color:var(--line)}
+main{flex:1;min-width:0;display:flex;flex-direction:column;background:radial-gradient(ellipse 90% 45% at 50% -8%,#4a1d8f99,transparent 70%)}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px}
+header strong{flex:1;font-size:14px;font-weight:600}
+header small{color:var(--mute);font-weight:400}
+#menu{display:none}
+#log{flex:1;overflow-y:auto;padding:10px 16px}
+.wrap{max-width:780px;margin:0 auto;width:100%}
+.empty{text-align:center;padding-top:8vh}
+.empty .orb{width:96px;height:96px;border-radius:50%;margin:0 auto 24px}
+.empty h1{font-size:clamp(25px,5vw,38px);letter-spacing:-.02em;line-height:1.2}
+.empty p{color:var(--mute);margin-top:8px}
+.msg{display:flex;margin:14px 0}
+.msg div{max-width:85%;padding:11px 15px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:5px}
+.msg.me{justify-content:flex-end}
+.me div{background:#5b27b8;border-color:#7b42df;border-radius:18px 18px 5px 18px}
+footer{padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+.row{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px}
+.row button{flex:none;border-radius:99px;font-size:13px;background:#0d0919}
+.row button[aria-pressed=true]{background:#3b1d78;border-color:var(--orchid)}
+.box{background:var(--panel);border:1px solid #4a337f;border-radius:20px;padding:10px;box-shadow:0 0 32px #6d2de033}
+textarea{width:100%;background:none;border:0;outline:0;resize:none;max-height:140px;padding:4px 6px;font-size:16px}
+.box:focus-within{border-color:var(--orchid)}
+.tools{display:flex;gap:8px;align-items:center}
+.tools span{flex:1}
+#files{display:flex;flex-wrap:wrap;gap:6px}
+#files button{font-size:12px;margin-bottom:8px;max-width:100%;overflow:hidden}
+.note{text-align:center;font-size:12px;color:var(--mute);margin-top:6px}
+#voice{position:fixed;inset:0;background:#07040ff2;display:none;flex-direction:column;align-items:center;justify-content:center;gap:28px;text-align:center;padding:24px;z-index:5}
+#voice.open{display:flex}
+#voice .orb{width:160px;height:160px;border-radius:50%;animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.1);box-shadow:0 0 70px #d567f5aa}}
+@media(prefers-reduced-motion:reduce){#voice .orb{animation:none}}
+#shade{display:none}
+@media(max-width:760px){
+aside{position:fixed;inset:0 auto 0 0;z-index:3;transform:translateX(-101%);transition:transform .25s;visibility:hidden}
+aside.open{transform:none;visibility:visible}
+aside.open~#shade{display:block;position:fixed;inset:0;background:#000a;z-index:2}
+#menu{display:block}
+}
+body{background:#000}
+aside{background:#000;border:0}
+main{border:1px solid var(--line);border-radius:22px;margin:8px;background:radial-gradient(ellipse 80% 60% at 70% 0,#4b1c5e88,transparent 70%),#100a17}
+.primary{background:#241d2e;text-align:left}
+.empty{padding-top:6vh}
+.empty .orb{width:68px;height:68px}
+#cards{display:flex;gap:8px;overflow-x:auto;margin-top:8px}
+#cards button{flex:1 0 190px;text-align:left;background:#050307;padding:14px;border-radius:16px}
+#cards span{display:block;font-size:13px;color:var(--mute);margin-top:4px}
+.pro{background:#1b1524;border-radius:16px;padding:14px;font-size:13px;color:var(--mute);text-align:center}
+.pro b{display:block;color:var(--text);font-size:15px}
+@media(max-width:760px){main{margin:4px}aside{background:#000}}
+@media(max-height:700px){.empty{padding-top:0}.empty .orb{display:none}#cards span{display:none}}
+body{background:repeating-linear-gradient(90deg,#553656 0 80px,#4a344e 80px 160px);padding:4vh 4vw}
+body>aside{border-radius:20px 0 0 20px;overflow-y:auto}
+main{margin:0;border:8px solid #000;border-left:0;border-radius:0 24px 24px 0;overflow:hidden}
+.logo{width:30px;height:30px;border-radius:50%;background:#2a2a30;display:grid;place-items:center}
+.nav{display:flex;flex-direction:column}
+.nav button{border:0;text-align:left;padding:5px 8px}
+#recent{min-height:60px}
+.pro button{display:block;width:100%;margin-top:10px;background:#2a2433;border:0;color:var(--text)}
+header{justify-content:flex-end}
+header button{border-radius:99px;background:#000;font-size:13px}
+#mode{flex:1;color:var(--mute)}
+.tools button{border:0;font-size:13px;padding:8px}
+#send,#talk{width:38px;height:38px;border-radius:50%;padding:0;background:#2b2431}
+#send{background:linear-gradient(#9b3fc0,#62168c)}
+.box{border-color:#b77ac7}
+#agents{display:none}#agents.show{display:flex}
+#cards i{display:flex;justify-content:space-between;font-style:normal;margin-bottom:12px}
+#cards em{font-style:normal;font-size:11px;background:#2a2630;border-radius:99px;padding:3px 10px}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#2a1d3d;padding:8px 16px;border-radius:99px;display:none;z-index:6;white-space:nowrap}
+@media(max-width:760px){body{padding:0;background:#000}body>aside{border-radius:0}main{border-width:4px;border-left:4px solid #000;border-radius:22px}header{gap:5px;padding:10px 6px}header button{padding:7px 9px;font-size:12px}#mode{font-size:0}}
+
+html{background:#4d354f}
+body{font-family:"Geist","Inter",system-ui,sans-serif;max-width:1340px;max-height:920px;margin:auto;padding:5vh 5vw;background:repeating-linear-gradient(90deg,#583a5c 0 84px,#4d3851 84px 168px);position:relative;top:0}
+body>aside{width:240px;padding:20px 14px 14px;gap:8px;background:#000}
+h2{font-size:14px;margin:10px 0 2px;font-weight:400;color:#77727c}
+.nav button,#new{display:flex;align-items:center;gap:10px;font-size:14px}
+.nav button{padding:6px 8px}
+.nav+h2{border-top:1px solid #222;padding-top:14px}
+#new{background:#2a272d;border-radius:10px}
+#recent,#recent+*{flex-shrink:0}
+#recent{flex:1;min-height:0}
+aside:not(.has) .rc{display:none}
+.pro{background:#1b181d}
+main{background:radial-gradient(ellipse 45% 55% at 92% 5%,#56305fcc,transparent),radial-gradient(ellipse 80% 70% at 35% 0,#2c0d30,transparent),#0e0910}
+#log{display:flex}#msgs{margin:auto}
+.empty{padding:0}
+.empty .orb{width:62px;height:62px;margin-bottom:20px;background:radial-gradient(circle at 40% 18%,#f7d4ff,transparent 22%),radial-gradient(circle at 50% 40%,#2a0a45 35%,#9a2fa8 68%,#4b8dff);box-shadow:0 0 36px #a455c977}
+.empty h1{font-weight:400;font-size:clamp(22px,2.4vw,30px)}
+footer .wrap{max-width:660px}
+#ideas button{background:#060408;color:#fff}
+.box{background:#1c151f;border-color:#8d5a96;box-shadow:none;border-radius:18px;padding:14px}
+textarea{min-height:76px}
+#cards button{background:#000;border-color:#27222b;flex-basis:180px}
+#cards i{align-items:center}
+#cards i>svg{width:30px;height:30px;padding:7px;border-radius:50%;background:#2a2630}
+svg.ic{width:16px;height:16px;flex:none;vertical-align:-3px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.note{display:none}
+@media(max-width:760px){body{padding:0;max-height:none;background:#000}body>aside{width:264px}textarea{min-height:52px}#cards button{flex:0 0 200px}}
+@media(max-height:700px){body{padding-top:0;padding-bottom:0}textarea{min-height:40px}}
+</style>
+</head>
+<body>
+<aside id="side">
+  <div class="brand"><span class="logo">✦</span>Nova AI Studio</div>
+  <button class="primary" id="new">⊕ New Chat</button>
+  <h2>Features</h2>
+  <div class="nav"><button data-t="Chat">💬 Chat</button><button data-t="Archived">🗄 Archived</button><button data-t="Library">📚 Library</button></div>
+  <h2>Workspaces</h2>
+  <div class="nav"><button data-t="New Project">📁 New Project</button><button data-t="Image">📁 Image</button><button data-t="Presentation">📁 Presentation</button><button data-t="Research">📁 Research</button></div>
+  <h2 class="rc">Recent Chats</h2>
+  <nav id="recent"></nav>
+  <div class="pro"><b>♛ Upgrade to premium</b>More tools for your work are coming soon.<button data-t="Upgrade">Upgrade</button></div>
+</aside>
+<div id="shade"></div>
+
+<main>
+  <header>
+    <button id="menu" aria-label="Open menu">☰</button>
+    <button data-t="Model choice">Nova ⌄</button>
+    <small id="mode">Gemini</small>
+    <button data-t="Configuration">Configuration ⚙</button>
+    <button data-t="Export">Export ⤴</button>
+  </header>
+  <section id="log" aria-live="polite"><div class="wrap" id="msgs"></div></section>
+  <footer>
+    <div class="wrap">
+      <div class="row" id="agents"></div>
+      <div class="row" id="ideas"><button>🖼 Create image</button><button>💡 Brainstorm</button><button>📄 Make a plan</button></div>
+      <div class="box">
+        <div id="files"></div>
+        <textarea id="input" rows="1" placeholder="✦ Ask Anything..." aria-label="Message"></textarea>
+        <div class="tools">
+          <button id="attach">🔗 Attach</button>
+          <button data-t="Settings">⚙ Settings</button>
+          <button id="opt" aria-expanded="false">⊞ Options</button>
+          <input type="file" id="file" multiple hidden>
+          <span></span>
+          <button id="talk" aria-label="Voice Mode">🎙</button>
+          <button id="send" aria-label="Send">↑</button>
+        </div>
+      </div>
+      <div id="cards">
+        <button data-p="Describe an image: "><i>🖼<em>Create Image</em></i><b>Image Generator</b><span>Turn a description into a picture.</span></button>
+        <button data-p="Make slides about "><i>📄<em>Make Slides</em></i><b>AI Presentation</b><span>Shape an idea into a presentation.</span></button>
+        <button data-p="Write code that "><i>&lt;/&gt;<em>Generate Code</em></i><b>Dev Assistant</b><span>Draft code for your project.</span></button>
+      </div>
+      <p class="note"></p>
+    </div>
+  </footer>
+</main>
+
+<div id="toast" role="status"></div>
+<div id="voice" role="dialog" aria-label="Voice Mode">
+  <div class="orb"></div>
+  <div><h1>Voice Mode preview</h1><p>The microphone is off. Real voice chat can be connected later.</p></div>
+  <button id="end">Close Voice Mode</button>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const AGENTS=['HTML','CSS','JavaScript','Excel'];
+let chats=[],current=null,agent=null,files=[];
+
+function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+
+function render(){
+  const box=$('msgs');box.innerHTML='';
+  if(!current){
+    box.innerHTML='<div class="empty"><div class="orb"></div><h1>Ready to Create Something New?</h1></div>';
+  }else current.messages.forEach(m=>{
+    const row=el('div','',m.me?'msg me':'msg');row.append(el('div',m.text));box.append(row);
+  });
+  $('recent').innerHTML='';
+  if(!chats.length)$('recent').append(el('h2','Your chats will appear here.'));
+  chats.forEach(c=>{
+    const b=el('button',c.title,c===current?'on':'');
+    b.onclick=()=>{current=c;closeMenu();render()};
+    $('recent').append(b);
+  });
+  $('cards').style.display=$('ideas').style.display=current?'none':'flex';
+  $('log').scrollTop=current?$('log').scrollHeight:0;
+}
+
+function renderFiles(){
+  $('files').innerHTML='';
+  files.forEach((f,i)=>{
+    const b=el('button',f.name+' ✕');b.setAttribute('aria-label','Remove '+f.name);
+    b.onclick=()=>{files.splice(i,1);renderFiles()};
+    $('files').append(b);
+  });
+}
+
+AGENTS.forEach(name=>{
+  const b=el('button',name+' agent');b.setAttribute('aria-pressed','false');
+  b.onclick=()=>{
+    agent=agent===name?null:name;
+    [...$('agents').children].forEach(x=>x.setAttribute('aria-pressed',x===b&&!!agent));
+    $('mode').textContent=(agent?agent+' agent':'General chat')+'';
+    $('input').placeholder=agent?'Ask the '+agent+' agent':'✦ Ask Anything...';
+  };
+  $('agents').append(b);
+});
+
+const read=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok({type:f.type||'text/plain',data:r.result.split(',')[1]});r.onerror=no;r.readAsDataURL(f)});
+let busy=false;
+async function send(){
+  const text=$('input').value.trim();
+  if(busy||(!text&&!files.length))return;
+  if(files.reduce((n,f)=>n+f.size,0)>3e6){alert('Keep files under 3 MB in total.');return}
+  if(files.some(f=>f.type&&!/^(image\/|text\/|application\/(pdf|json))/.test(f.type))){alert('Use images, PDF or text files. Save Excel sheets as CSV first.');return}
+  busy=true;
+  if(!current){current={title:(text||files[0].name).slice(0,40),messages:[]};chats.unshift(current)}
+  const chat=current,sent=files,helper=agent;
+  chat.messages.push({me:true,text:[text,...sent.map(f=>'📎 '+f.name)].filter(Boolean).join('\n')});
+  const history=chat.messages.filter(m=>!m.skip);
+  const wait={me:false,text:'Nova is thinking…',skip:true};
+  chat.messages.push(wait);
+  $('input').value='';$('input').style.height='auto';files=[];renderFiles();render();
+  try{
+    const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history,agent:helper,files:await Promise.all(sent.map(read))})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error);
+    wait.text=d.reply;wait.skip=false;
+  }catch(e){
+    wait.text='Could not get a reply. '+(e.message||'Check the live link and try again.');
+  }
+  busy=false;render();
+}
+
+function closeMenu(){$('side').classList.remove('open')}
+$('menu').onclick=()=>$('side').classList.add('open');
+$('shade').onclick=closeMenu;
+$('new').onclick=()=>{current=null;closeMenu();render();$('input').focus()};
+$('send').onclick=send;
+$('input').oninput=e=>{e.target.style.height='auto';e.target.style.height=e.target.scrollHeight+'px'};
+$('input').onkeydown=e=>{
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();send()}
+};
+$('attach').onclick=()=>$('file').click();
+$('file').onchange=e=>{files.push(...e.target.files);e.target.value='';renderFiles()};
+$('talk').onclick=()=>{$('voice').classList.add('open');$('end').focus()};
+$('end').onclick=()=>{$('voice').classList.remove('open');$('talk').focus()};
+document.onkeydown=e=>{if(e.key==='Escape'){closeMenu();$('voice').classList.remove('open')}};
+function fill(t){$('input').value=t;$('input').focus()}
+[...$('ideas').children].forEach(b=>b.onclick=()=>fill(b.textContent.slice(b.textContent.indexOf(' ')+1)+': '));
+[...$('cards').children].forEach(b=>b.onclick=()=>fill(b.dataset.p));
+let timer;
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=$('toast');t.textContent=b.dataset.t+': demo only';t.style.display='block';clearTimeout(timer);timer=setTimeout(()=>t.style.display='none',1800)});
+$('opt').onclick=()=>$('opt').setAttribute('aria-expanded',$('agents').classList.toggle('show'));
+const P={chat:'M21 12a9 9 0 1 1-4-7.5A9 9 0 0 1 21 12ZM8 12h.01M12 12h.01M16 12h.01M4 21l2-4',box:'M4 5h16v14H4zM4 13h5l1 2h4l1-2h5',lib:'M5 4v16M10 4v16M15 5l4 15',folder:'M3 6h6l2 2h10v11H3z',img:'M4 4h16v16H4zM4 17l5-5 4 4 2-2 5 5M15 9h.01',bulb:'M9 18h6M10 21h4M12 3a6 6 0 0 0-3 11v2h6v-2a6 6 0 0 0-3-11Z',doc:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',clip:'M9 15l6-6M11 6l2-2a4 4 0 0 1 6 6l-2 2M13 18l-2 2a4 4 0 0 1-6-6l2-2',set:'M4 7h9M19 7h1M4 17h1M11 17h9M16 4v6M8 14v6',grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',mic:'M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v3',up:'M12 19V5M6 11l6-6 6 6',code:'M8 7l-5 5 5 5M16 7l5 5-5 5M14 5l-4 14',plus:'M12 8v8M8 12h8M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18Z'};
+const ic=n=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="'+P[n]+'"/></svg>';
+const put=(sel,names)=>document.querySelectorAll(sel).forEach((b,i)=>{const t=b.textContent.replace(/^[^A-Za-z]+/,'');b.innerHTML=ic(names[i])+' '+t});
+put('.nav button',['chat','box','lib','plus','folder','folder','folder']);
+put('#new',['plus']);put('#ideas button',['img','bulb','doc']);
+put('#attach,[data-t=Settings],#opt',['clip','set','grid']);
+$('talk').innerHTML=ic('mic');$('send').innerHTML=ic('up');
+document.querySelectorAll('#cards i').forEach((c,i)=>c.innerHTML=ic(['img','doc','code'][i])+c.querySelector('em').outerHTML);
+new MutationObserver(()=>$('side').classList.toggle('has',chats.length>0)).observe($('recent'),{childList:true});
+render();
+</script>
+</body>
+</html>
